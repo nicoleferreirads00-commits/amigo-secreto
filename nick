@@ -1,0 +1,174 @@
+index.html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Amigo Secreto 🎁</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 320px;
+    }
+
+    input, button, a {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    input {
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: black;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    a {
+      background: #25D366;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      display: block;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <div id="login">
+    <h2>Digite seu nome</h2>
+    <input type="text" id="nameInput" placeholder="Seu nome">
+    <button onclick="checkName()">Entrar</button>
+  </div>
+
+  <!-- JOGO -->
+  <div id="game" class="hidden">
+    <h2>Gire a roleta 🎡</h2>
+    <button id="spinBtn" onclick="spin()">Girar</button>
+    <p id="result"></p>
+
+    <div id="whatsapp" class="hidden">
+      <a target="_blank">Resgatar prêmio no WhatsApp 💬</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const nomeCorreto = "NOME_DA_PESSOA"; // MUDE AQUI
+
+  const premios = [
+    {
+      nome: "💸 Pix R$30",
+      link: "https://wa.me/5511999999999?text=Oi!%20Ganhei%20o%20Pix%20de%2030%20reais%20🎉"
+    },
+    {
+      nome: "💸 Pix R$20",
+      link: "https://wa.me/5511999999999?text=Oi!%20Ganhei%20o%20Pix%20de%2020%20reais%20🎉"
+    },
+    {
+      nome: "💸 Pix R$10",
+      link: "https://wa.me/5511999999999?text=Oi!%20Ganhei%20o%20Pix%20de%2010%20reais%20🎉"
+    },
+    {
+      nome: "🎁 Presente surpresa",
+      link: "https://wa.me/5511999999999?text=Oi!%20Ganhei%20o%20presente%20surpresa%20🎁"
+    }
+  ];
+
+  function normalizar(texto) {
+    return texto
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toUpperCase();
+  }
+
+  function checkName() {
+    const input = document.getElementById("nameInput").value;
+
+    if (normalizar(input) === normalizar(nomeCorreto)) {
+      document.getElementById("login").classList.add("hidden");
+      document.getElementById("game").classList.remove("hidden");
+      carregarResultado();
+    } else {
+      alert("Nome incorreto ❌");
+    }
+  }
+
+  function spin() {
+    if (localStorage.getItem("roletaGirada")) return;
+
+    const indice = Math.floor(Math.random() * premios.length);
+    const premio = premios[indice];
+
+    localStorage.setItem("roletaGirada", "true");
+    localStorage.setItem("premioNome", premio.nome);
+    localStorage.setItem("premioLink", premio.link);
+
+    mostrarResultado(premio);
+    bloquearBotao();
+  }
+
+  function carregarResultado() {
+    const jaGirou = localStorage.getItem("roletaGirada");
+    const nome = localStorage.getItem("premioNome");
+    const link = localStorage.getItem("premioLink");
+
+    if (jaGirou && nome && link) {
+      mostrarResultado({ nome, link });
+      bloquearBotao();
+    }
+  }
+
+  function mostrarResultado(premio) {
+    document.getElementById("result").innerHTML =
+      `🎉 Resultado:<br><strong>${premio.nome}</strong>`;
+
+    const botao = document.querySelector("#whatsapp a");
+    botao.href = premio.link;
+
+    document.getElementById("whatsapp").classList.remove("hidden");
+  }
+
+  function bloquearBotao() {
+    const btn = document.getElementById("spinBtn");
+    btn.disabled = true;
+    btn.innerText = "Já girado";
+  }
+</script>
+
+</body>
+</html>
